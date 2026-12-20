@@ -83,12 +83,12 @@ bash <(curl -sSL https://raw.githubusercontent.com/ainp/np/main/gost-vps.sh)
 **方式 A：使用 `.env.termux` 自动读取（推荐）**
 1. 下载样板并填入真实配置：
    ```bash
-   curl -sSL [https://raw.githubusercontent.com/ainp/np/main/.env.termux.example](https://raw.githubusercontent.com/ainp/np/main/.env.termux.example) -o ~/.env.termux
+   curl -sSL https://raw.githubusercontent.com/ainp/np/main/.env.termux.example -o ~/.env.termux
    nano ~/.env.termux   # 填入 PROXY_PASS；若需公网中转，同时填入 VPS_ADDR 和 TUNNEL_PASS（仅局域网则留空 VPS_ADDR）
    ```
 2. 直接执行部署脚本（会自动读取 `~/.env.termux` 或当前目录的 `./.env.termux`）：
    ```bash
-   bash <(curl -sSL [https://raw.githubusercontent.com/ainp/np/main/gost-termux.sh](https://raw.githubusercontent.com/ainp/np/main/gost-termux.sh))
+   bash <(curl -sSL https://raw.githubusercontent.com/ainp/np/main/gost-termux.sh)
    ```
 
 **方式 B：不建文件，命令行直接传参**
@@ -97,12 +97,12 @@ bash <(curl -sSL https://raw.githubusercontent.com/ainp/np/main/gost-vps.sh)
   VPS_ADDR="你的VPS公网IP" \
   TUNNEL_PASS="你的隧道强密码" \
   PROXY_PASS="你的代理强密码" \
-  bash <(curl -sSL [https://raw.githubusercontent.com/ainp/np/main/gost-termux.sh](https://raw.githubusercontent.com/ainp/np/main/gost-termux.sh))
+  bash <(curl -sSL https://raw.githubusercontent.com/ainp/np/main/gost-termux.sh)
   ```
 * **仅开启同 Wi-Fi 局域网代理（不连 VPS）**：
   ```bash
   PROXY_PASS="你的代理强密码" \
-  bash <(curl -sSL [https://raw.githubusercontent.com/ainp/np/main/gost-termux.sh](https://raw.githubusercontent.com/ainp/np/main/gost-termux.sh))
+  bash <(curl -sSL https://raw.githubusercontent.com/ainp/np/main/gost-termux.sh)
   ```
 
 ---
