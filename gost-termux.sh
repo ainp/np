@@ -1,6 +1,18 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -e
 
+# 自动加载当前目录或家目录下的 .env.termux
+for env_file in "./.env.termux" "$HOME/.env.termux"; do
+  if [ -f "$env_file" ]; then
+    echo "正在加载环境变量文件: $env_file"
+    set -a
+    # shellcheck disable=SC1090
+    source "$env_file"
+    set +a
+    break
+  fi
+done
+
 # ================= 参数配置（支持环境变量覆盖） =================
 VPS_ADDR="${VPS_ADDR:-}" # 留空则仅开启局域网代理，不连 VPS
 TUNNEL_PORT="${TUNNEL_PORT:-28080}"
