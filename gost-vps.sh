@@ -1,6 +1,18 @@
 #!/usr/bin/env bash
 set -e
 
+# 自动加载当前目录或家目录下的 .env.vps
+for env_file in "./.env.vps" "$HOME/.env.vps"; do
+  if [ -f "$env_file" ]; then
+    echo "正在加载环境变量文件: $env_file"
+    set -a
+    # shellcheck disable=SC1090
+    source "$env_file"
+    set +a
+    break
+  fi
+done
+
 # ================= 参数配置（支持环境变量覆盖） =================
 TUNNEL_PORT="${TUNNEL_PORT:-28080}"
 TUNNEL_USER="${TUNNEL_USER:-tunnel_user}"
