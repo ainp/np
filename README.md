@@ -62,18 +62,18 @@ Pixel 开启 Google VPN 后，未加入“绕过列表”的 App（包括 Termux
 **方式 A：使用 `.env.vps` 自动读取（推荐）**
 1. 下载样板并填入真实密码：
    ```bash
-   curl -sSL [https://raw.githubusercontent.com/ainp/np/main/.env.vps.example](https://raw.githubusercontent.com/ainp/np/main/.env.vps.example) -o ~/.env.vps
+   curl -sSL https://raw.githubusercontent.com/ainp/np/main/.env.vps.example -o ~/.env.vps
    nano ~/.env.vps   # 修改 TUNNEL_PASS 为强密码
    ```
 2. 直接执行部署脚本（会自动读取 `~/.env.vps` 或当前目录的 `./.env.vps`）：
    ```bash
-   bash <(curl -sSL [https://raw.githubusercontent.com/ainp/np/main/gost-vps.sh](https://raw.githubusercontent.com/ainp/np/main/gost-vps.sh))
+   bash <(curl -sSL https://raw.githubusercontent.com/ainp/np/main/gost-vps.sh)
    ```
 
 **方式 B：不建文件，命令行直接传参**
 ```bash
 TUNNEL_PASS="你的隧道强密码" \
-bash <(curl -sSL [https://raw.githubusercontent.com/ainp/np/main/gost-vps.sh](https://raw.githubusercontent.com/ainp/np/main/gost-vps.sh))
+bash <(curl -sSL https://raw.githubusercontent.com/ainp/np/main/gost-vps.sh)
 ```
 
 ---
