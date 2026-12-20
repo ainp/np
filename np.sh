@@ -1,4 +1,3 @@
-cat << 'EOF' > ~/setup_nodepass.sh
 #!/data/data/com.termux/files/usr/bin/bash
 set -e
 
@@ -68,7 +67,3 @@ else
   echo "API KEY : 请执行 cat ~/nodepass/nodepass.log 查看（若非首次启动，Key 已持久化在 nodepass.gob 中）"
 fi
 echo "=================================================="
-EOF
-
-chmod +x ~/setup_nodepass.sh
-bash ~/setup_nodepass.sh
