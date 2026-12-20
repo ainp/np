@@ -33,10 +33,12 @@ Pixel 开启 Google VPN 后，未加入“绕过列表”的 App（包括 Termux
 
 | 文件名 | 用途 |
 | :--- | :--- |
-| `gost-vps.sh` | 中转 VPS 端一键部署脚本（自动安装 GOST v3、生成配置、注册 `systemd` 开机自启） |
-| `gost-termux.sh` | Pixel Termux 端一键部署脚本（自动匹配 ARM 架构、生成配置、配置 `Termux:Boot` 自启） |
+| `gost-vps.sh` | 中转 VPS 端一键部署脚本（自动读取 `.env.vps`、安装 GOST v3、注册 `systemd` 开机自启） |
+| `gost-termux.sh` | Pixel Termux 端一键部署脚本（自动读取 `.env.termux`、匹配 ARM 架构、配置 `Termux:Boot` 自启） |
 | `.env.vps.example` | VPS 端环境变量配置样板 |
 | `.env.termux.example` | Pixel Termux 端环境变量配置样板 |
+
+> **环境变量自动加载机制**：运行脚本时，会自动按顺序查找并加载 **当前目录（`./`）** 或 **用户主目录（`$HOME`）** 下的 `.env.vps` / `.env.termux` 文件，无需手动 `source`。
 
 ---
 
@@ -57,16 +59,18 @@ Pixel 开启 Google VPN 后，未加入“绕过列表”的 App（包括 Termux
 
 ### 步骤 1：部署中转 VPS（仅局域网使用可跳过）
 
-**方式 A：使用 `.env` 文件加载（推荐，方便留存配置）**
-```bash
-curl -sSL [https://raw.githubusercontent.com/ainp/np/main/.env.vps.example](https://raw.githubusercontent.com/ainp/np/main/.env.vps.example) -o .env.vps
-nano .env.vps   # 修改 TUNNEL_PASS 为强密码
+**方式 A：使用 `.env.vps` 自动读取（推荐）**
+1. 下载样板并填入真实密码：
+   ```bash
+   curl -sSL [https://raw.githubusercontent.com/ainp/np/main/.env.vps.example](https://raw.githubusercontent.com/ainp/np/main/.env.vps.example) -o ~/.env.vps
+   nano ~/.env.vps   # 修改 TUNNEL_PASS 为强密码
+   ```
+2. 直接执行部署脚本（会自动读取 `~/.env.vps` 或当前目录的 `./.env.vps`）：
+   ```bash
+   bash <(curl -sSL [https://raw.githubusercontent.com/ainp/np/main/gost-vps.sh](https://raw.githubusercontent.com/ainp/np/main/gost-vps.sh))
+   ```
 
-set -a && source .env.vps && set +a
-bash <(curl -sSL [https://raw.githubusercontent.com/ainp/np/main/gost-vps.sh](https://raw.githubusercontent.com/ainp/np/main/gost-vps.sh))
-```
-
-**方式 B：命令行直接传参**
+**方式 B：不建文件，命令行直接传参**
 ```bash
 TUNNEL_PASS="你的隧道强密码" \
 bash <(curl -sSL [https://raw.githubusercontent.com/ainp/np/main/gost-vps.sh](https://raw.githubusercontent.com/ainp/np/main/gost-vps.sh))
@@ -76,16 +80,18 @@ bash <(curl -sSL [https://raw.githubusercontent.com/ainp/np/main/gost-vps.sh](ht
 
 ### 步骤 2：部署 Pixel 手机端（Termux）
 
-**方式 A：使用 `.env` 文件加载（推荐）**
-```bash
-curl -sSL [https://raw.githubusercontent.com/ainp/np/main/.env.termux.example](https://raw.githubusercontent.com/ainp/np/main/.env.termux.example) -o ~/.env.termux
-nano ~/.env.termux   # 填入 PROXY_PASS；若需公网中转，同时填入 VPS_ADDR 和 TUNNEL_PASS
+**方式 A：使用 `.env.termux` 自动读取（推荐）**
+1. 下载样板并填入真实配置：
+   ```bash
+   curl -sSL [https://raw.githubusercontent.com/ainp/np/main/.env.termux.example](https://raw.githubusercontent.com/ainp/np/main/.env.termux.example) -o ~/.env.termux
+   nano ~/.env.termux   # 填入 PROXY_PASS；若需公网中转，同时填入 VPS_ADDR 和 TUNNEL_PASS（仅局域网则留空 VPS_ADDR）
+   ```
+2. 直接执行部署脚本（会自动读取 `~/.env.termux` 或当前目录的 `./.env.termux`）：
+   ```bash
+   bash <(curl -sSL [https://raw.githubusercontent.com/ainp/np/main/gost-termux.sh](https://raw.githubusercontent.com/ainp/np/main/gost-termux.sh))
+   ```
 
-set -a && source ~/.env.termux && set +a
-bash <(curl -sSL [https://raw.githubusercontent.com/ainp/np/main/gost-termux.sh](https://raw.githubusercontent.com/ainp/np/main/gost-termux.sh))
-```
-
-**方式 B：命令行直接传参**
+**方式 B：不建文件，命令行直接传参**
 * **同时开启局域网 + VPS 跨公网中转**：
   ```bash
   VPS_ADDR="你的VPS公网IP" \
@@ -126,55 +132,4 @@ bash <(curl -sSL [https://raw.githubusercontent.com/ainp/np/main/gost-termux.sh]
 * **Pixel Termux 端**：
   ```bash
   pgrep -af gost                 # 确认进程存活
-  curl -s [https://ip.sb](https://ip.sb)          # 记录当前 Google VPN 出口 IP
-  tail -n 20 ~/gost/gost.log     # 查看运行日志
-  ```
-* **中转 VPS 端**：
-  ```bash
-  sudo systemctl status gost     # 确认服务为 active (running)
-  ss -tulnp | grep -E "28080|10808"  # 必须同时看到 28080 和 10808 两个监听端口
-  ```
-  *(注：如果 VPS 上只看到 `28080` 而没有 `10808`，说明手机反向隧道尚未连上，请检查 VPS 防火墙和 `TUNNEL_PASS` 是否一致。)*
-
-### 2. 终端设备一键验证脚本
-在电脑（macOS / Linux）终端执行以下命令，自动对比直连 IP 与代理出口 IP（将地址和密码替换为实际值）：
-
-```bash
-#!/usr/bin/env bash
-PROXY_HOST="你的VPS公网IP或Pixel局域网IP"
-PROXY_PORT="10808"
-PROXY_USER="proxy_user"
-PROXY_PASS="你的代理强密码"
-
-echo "1. 本机直连 IP:"
-curl -s --max-time 5 [https://ip.sb](https://ip.sb) && echo ""
-
-echo "2. 通过 SOCKS5 代理出口 IP:"
-curl -s --max-time 10 -x "socks5://${PROXY_USER}:${PROXY_PASS}@${PROXY_HOST}:${PROXY_PORT}" [https://ip.sb](https://ip.sb) && echo ""
-
-echo "3. 通过 HTTP 代理出口 IP:"
-curl -s --max-time 10 -x "http://${PROXY_USER}:${PROXY_PASS}@${PROXY_HOST}:${PROXY_PORT}" [https://ip.sb](https://ip.sb) && echo ""
-```
-**预期结果**：第 2、3 项输出的 IP 地址应与 Pixel Termux 中 `curl https://ip.sb` 返回的 **Google VPN IP 完全一致**。
-
----
-
-## 七、注意事项与日常维护
-
-1. **切勿泄露密码**：请勿将填有真实密码的 `.env.vps` / `.env.termux` 提交到公开仓库。
-2. **端口权限限制**：Termux 未 Root 时无法监听 `1024` 以下的特权端口，请将 `PROXY_PORT` 保持在 `1024 ~ 65535` 之间。
-3. **退出 Termux 注意**：在命令行输入 `exit` 不会停止后台运行的 GOST；如需彻底停止所有后台进程，请下拉手机通知栏，在 Termux 通知中点击 **Exit**。
-4. **修改配置或密码**：直接修改环境变量后重新运行一次部署脚本即可，脚本会自动覆盖配置并平滑重启服务。
-5. **彻底卸载**：
-   * **Pixel Termux 端**：
-     ```bash
-     pkill -f "$HOME/gost/gost" 2>/dev/null || true
-     termux-wake-unlock 2>/dev/null || true
-     rm -rf ~/gost ~/.termux/boot/start-gost.sh ~/.env.termux
-     ```
-   * **中转 VPS 端**：
-     ```bash
-     sudo systemctl disable --now gost
-     sudo rm -rf /etc/systemd/system/gost.service /etc/gost /usr/local/bin/gost
-     sudo systemctl daemon-reload
-     ```
+  curl -s [https://ip.sb](https://ip.sb)          # 记录当前 Google VPN
